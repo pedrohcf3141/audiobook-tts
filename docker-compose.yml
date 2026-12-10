@@ -1,0 +1,30 @@
+x-common: &common
+  build: .
+  image: audiobook-tts
+  environment: &env
+    OWNER_UID: ${UID:-1000}
+    OWNER_GID: ${GID:-1000}
+
+services:
+  audiobook:
+    <<: *common
+    volumes:
+      - ${BOOKS_DIR:-./livros}:/books:ro
+      - ${AUDIO_DIR:-./audio}:/data/output
+    environment:
+      <<: *env
+      BOOK: ${BOOK:-}
+      VOICE_MIX: ${VOICE_MIX:-pm_santa:0.65,pm_alex:0.25,bm_george:0.10}
+      LANGUAGE: ${LANGUAGE:-pt-br}
+      SPEED: ${SPEED:-0.8}
+      PARAGRAPH_PAUSE: ${PARAGRAPH_PAUSE:-1.0}
+      TITLE_PAUSE: ${TITLE_PAUSE:-1.2}
+      CHAPTER_WORD: ${CHAPTER_WORD:-Capítulo}
+      PART_WORD: ${PART_WORD:-Parte}
+      MP3_BITRATE: ${MP3_BITRATE:-192k}
+
+  convert:
+    <<: *common
+    entrypoint: ["python", "/app/convert.py"]
+    volumes:
+      - ${BOOKS_DIR:-./livros}:/books

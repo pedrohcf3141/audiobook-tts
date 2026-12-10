@@ -1,0 +1,22 @@
+[project]
+name = "audiobook-tts"
+version = "0.1.0"
+description = "Turn EPUB, PDF and TXT books into MP3 audiobooks with Kokoro TTS"
+readme = "README.md"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "kokoro-onnx==0.4.7",
+    "misaki==0.7.4",
+    "numpy==2.5.5",
+    "soundfile==0.14.0",
+    "onnxruntime==1.32.0",
+    "phonemizer-fork==3.3.1",
+    "espeakng-loader==0.2.4",
+    "ebooklib==0.21",
+    "beautifulsoup4==4.15.0",
+    "lxml==6.2.1",
+    "pymupdf==2.2",
+]
+
+[tool.uv]
+package = false

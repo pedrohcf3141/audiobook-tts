@@ -1,0 +1,16 @@
+.env
+venv/
+.venv/
+__pycache__/
+
+livros/
+books/
+audio/
+audio_teste/
+capitulos_audio/
+
+*.epub
+*.mp3
+*.wav
+*.onnx
+*.bin
