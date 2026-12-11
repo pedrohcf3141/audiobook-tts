@@ -8,10 +8,10 @@ You are a senior Python reviewer for **audiobook-tts**, a small Dockerized tool 
 
 ## Project map
 
-- `app/audiobook.py`: reads a `.txt`, splits it into chapters by regex, narrates paragraph by paragraph with `kokoro_onnx` + `misaki` (EspeakG2P), concatenates numpy audio, writes WAV and converts to MP3 with ffmpeg. It resumes by skipping chapters whose MP3 already exists.
-- `app/convert.py`: EPUB to TXT (ebooklib + BeautifulSoup/lxml) and PDF to TXT (pymupdf, paragraph rebuilding, header/page-number removal, dehyphenation).
-- `app/fileowner.py`: the container runs as root and chowns outputs to `OWNER_UID`/`OWNER_GID`.
-- `Dockerfile` (python:3.12-slim + uv + ffmpeg + model files), `docker-compose.yml` (services `audiobook` and `convert`), `pyproject.toml` + `uv.lock`.
+- `app/audiobook.py`: reads a `.txt` and splits it into chapters by regex, with sequential bare-number headings and short sections dropped. It narrates paragraph by paragraph with `kokoro_onnx` (onnxruntime session with explicit thread count) + `misaki` (EspeakG2P), in phoneme chunks of at most 400, and streams float32 audio into ffmpeg through a pipe. Output goes to one folder per book. It writes to `.part` files and renames on success, and resumes by skipping exact MP3 names that already exist.
+- `app/convert.py`: EPUB to TXT (ebooklib + BeautifulSoup/lxml, with an unpacked-size check) and PDF to TXT (pymupdf, two-column ordering, paragraph rebuilding, header/page-number removal, dehyphenation). In batch mode it skips files that fail.
+- `app/privileges.py`: the container starts as root, lchowns the mount points to `OWNER_UID`/`OWNER_GID`, then drops privileges for good. Output files are opened with `O_NOFOLLOW`.
+- `Dockerfile` (python:3.12-slim + uv + ffmpeg + checksummed model files), `docker-compose.yml` (services `audiobook` and `convert`, hardened: no network, read-only, caps dropped, memory and pids limits), `pyproject.toml` + `uv.lock`.
 
 ## What to look for
 

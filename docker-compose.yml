@@ -1,6 +1,20 @@
 x-common: &common
   build: .
   image: audiobook-tts
+  network_mode: none
+  read_only: true
+  tmpfs:
+    - /tmp
+  cap_drop:
+    - ALL
+  cap_add:
+    - CHOWN
+    - SETUID
+    - SETGID
+  security_opt:
+    - no-new-privileges:true
+  mem_limit: ${MEM_LIMIT:-4g}
+  pids_limit: 256
   environment: &env
     OWNER_UID: ${UID:-1000}
     OWNER_GID: ${GID:-1000}
@@ -21,10 +35,16 @@ services:
       TITLE_PAUSE: ${TITLE_PAUSE:-1.2}
       CHAPTER_WORD: ${CHAPTER_WORD:-Capítulo}
       PART_WORD: ${PART_WORD:-Parte}
-      MP3_BITRATE: ${MP3_BITRATE:-192k}
+      MP3_BITRATE: ${MP3_BITRATE:-64k}
+      ORT_THREADS: ${ORT_THREADS:-}
+      INCLUDE_INTRO: ${INCLUDE_INTRO:-false}
+      MIN_CHAPTER_CHARS: ${MIN_CHAPTER_CHARS:-80}
 
   convert:
     <<: *common
     entrypoint: ["python", "/app/convert.py"]
     volumes:
       - ${BOOKS_DIR:-./livros}:/books
+    environment:
+      <<: *env
+      MAX_EPUB_UNPACKED_MB: ${MAX_EPUB_UNPACKED_MB:-500}

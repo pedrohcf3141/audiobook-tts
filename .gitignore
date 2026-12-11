@@ -11,7 +11,11 @@ audio_teste/
 capitulos_audio/
 
 *.epub
+*.pdf
+*.txt
+*.m4b
 *.mp3
 *.wav
+*.part
 *.onnx
 *.bin

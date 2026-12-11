@@ -1,8 +1,10 @@
+# syntax=docker/dockerfile:1
 FROM python:3.12-slim
 
 COPY --from=ghcr.io/astral-sh/uv:0.13.14 /uv /uvx /bin/
 
 ENV PYTHONUNBUFFERED=1 \
+    PYTHONDONTWRITEBYTECODE=1 \
     PYTHONWARNINGS=ignore::SyntaxWarning \
     HOME=/tmp \
     UV_COMPILE_BYTECODE=1 \
@@ -12,19 +14,19 @@ ENV PYTHONUNBUFFERED=1 \
     PATH="/opt/venv/bin:$PATH"
 
 RUN apt-get update \
- && apt-get install -y --no-install-recommends ffmpeg curl ca-certificates \
+ && apt-get install -y --no-install-recommends ffmpeg \
  && rm -rf /var/lib/apt/lists/*
 
 ARG MODEL_URL=https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0
-RUN mkdir -p /models \
- && curl -fsSL -o /models/kokoro-v1.0.onnx "$MODEL_URL/kokoro-v1.0.onnx" \
- && curl -fsSL -o /models/voices-v1.0.bin "$MODEL_URL/voices-v1.0.bin" \
- && chmod -R a+r /models
+ADD --chmod=644 --checksum=sha256:7d5df8ecf7d4b1878015a32686053fd0eebe2bc377234608764cc0ef3636a6c5 \
+    ${MODEL_URL}/kokoro-v1.0.onnx /models/kokoro-v1.0.onnx
+ADD --chmod=644 --checksum=sha256:bca610b8308e8d99f32e6fe4197e7ec01679264efed0cac9140fe9c29f1fbf7d \
+    ${MODEL_URL}/voices-v1.0.bin /models/voices-v1.0.bin
 
 WORKDIR /app
 COPY pyproject.toml uv.lock ./
 RUN --mount=type=cache,target=/root/.cache/uv \
-    UV_CACHE_DIR=/root/.cache/uv uv sync --frozen --no-dev --no-install-project
+    UV_CACHE_DIR=/root/.cache/uv uv sync --locked --no-dev --no-install-project
 
 COPY app/ /app/
 
